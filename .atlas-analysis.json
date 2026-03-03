@@ -1,0 +1,99 @@
+{
+  "projectType": "saas",
+  "projectName": "Yemira Services Nettoyages",
+  "projectDescription": "Professional deep cleaning service company with 10 years of experience serving residential, commercial, and industrial clients in Abidjan",
+  "theme": "almond",
+  "primaryColor": "#3B82F6",
+  "lightColor": "#60A5FA",
+  "darkColor": "#1E40AF",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "introduction",
+              "about"
+            ]
+          },
+          {
+            "group": "Getting Started",
+            "pages": [
+              "getting-started/quickstart",
+              "getting-started/how-to-book"
+            ]
+          },
+          {
+            "group": "Services",
+            "pages": [
+              "services/overview",
+              "services/residential",
+              "services/commercial",
+              "services/industrial",
+              "services/specialized"
+            ]
+          },
+          {
+            "group": "Solutions",
+            "pages": [
+              "solutions/upholstery",
+              "solutions/carpet",
+              "solutions/mattress",
+              "solutions/curtains-blinds",
+              "solutions/windows",
+              "solutions/partitions",
+              "solutions/floors",
+              "solutions/kitchens",
+              "solutions/disinfection"
+            ]
+          },
+          {
+            "group": "Support",
+            "pages": [
+              "support/contact",
+              "support/faq",
+              "support/areas-served"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Technical",
+        "groups": [
+          {
+            "group": "Website Details",
+            "pages": [
+              "technical/architecture",
+              "technical/components",
+              "technical/deployment"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "10 years of professional cleaning experience",
+    "Residential, commercial, and industrial services",
+    "International-standard professional equipment (Karcher, Truper, Linhaus, etc.)",
+    "Highly trained and qualified staff",
+    "Comprehensive deep cleaning solutions",
+    "12 specialized cleaning services",
+    "Service coverage across Abidjan",
+    "WhatsApp and phone booking system",
+    "Insurance coverage for client property protection"
+  ],
+  "publicApiSurface": [
+    "Home page with hero section",
+    "Service categories display",
+    "Testimonials carousel component",
+    "Photo gallery with masonry layout",
+    "FAQ section",
+    "Contact form and WhatsApp integration",
+    "Footer with social media links",
+    "Responsive navigation bar",
+    "SEO metadata configuration"
+  ]
+}
