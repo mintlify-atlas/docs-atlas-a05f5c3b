@@ -1,0 +1,288 @@
+---
+title: 'Website Architecture'
+description: 'Technical architecture overview of the Yemira Services Nettoyages website'
+icon: 'sitemap'
+---
+
+# Website Architecture
+
+The Yemira Services Nettoyages website is built with modern web technologies, leveraging Next.js 15 with the App Router for optimal performance and developer experience.
+
+## Technology Stack
+
+### Core Framework
+
+<CardGroup cols={2}>
+  <Card title="Next.js 15.3.5" icon="react">
+    Modern React framework with App Router for server-side rendering and optimal performance
+  </Card>
+  <Card title="React 19" icon="atom">
+    Latest React version with improved performance and new features
+  </Card>
+  <Card title="TypeScript 5" icon="code">
+    Type-safe development with full TypeScript support
+  </Card>
+  <Card title="Tailwind CSS v4" icon="paintbrush">
+    Utility-first CSS framework for rapid UI development
+  </Card>
+</CardGroup>
+
+### Key Dependencies
+
+Based on the project's `package.json`, here are the essential dependencies:
+
+#### UI & Styling
+
+<ParamField path="tailwindcss" type="^4">
+  Utility-first CSS framework (version 4.x)
+</ParamField>
+
+<ParamField path="@tailwindcss/postcss" type="^4">
+  PostCSS plugin for Tailwind CSS v4
+</ParamField>
+
+<ParamField path="tw-animate-css" type="^1.3.5">
+  Animation utilities for Tailwind CSS
+</ParamField>
+
+<ParamField path="lucide-react" type="^0.525.0">
+  Icon library with React components
+</ParamField>
+
+#### Component Libraries
+
+<ParamField path="@radix-ui/react-slot" type="^1.2.3">
+  Primitive for composition and slot-based component patterns
+</ParamField>
+
+<ParamField path="class-variance-authority" type="^0.7.1">
+  CVA for building type-safe component APIs with variants
+</ParamField>
+
+<ParamField path="clsx" type="^2.1.1">
+  Utility for constructing className strings conditionally
+</ParamField>
+
+<ParamField path="tailwind-merge" type="^3.3.1">
+  Merge Tailwind CSS classes without style conflicts
+</ParamField>
+
+#### Feature-Specific Libraries
+
+<ParamField path="embla-carousel" type="^8.6.0">
+  Lightweight carousel library with touch support
+</ParamField>
+
+<ParamField path="embla-carousel-react" type="^8.6.0">
+  React wrapper for Embla Carousel
+</ParamField>
+
+<ParamField path="react-masonry-css" type="^1.0.16">
+  Responsive masonry layout component
+</ParamField>
+
+## Project Structure
+
+The project follows Next.js 15 App Router conventions:
+
+```
+source/
+├── app/                    # App Router pages and layouts
+│   ├── layout.tsx         # Root layout with NavBar, Footer, Whatsapp
+│   ├── page.tsx           # Home page
+│   └── globals.css        # Global styles and Tailwind config
+├── assets/                # Static assets
+│   ├── images/           # Image files
+│   └── fonts/            # Custom fonts (Circular Std)
+├── components/           # React components
+│   ├── custom/          # Custom business components
+│   └── ui/              # Reusable UI components
+├── lib/                  # Utility functions
+│   └── utils.ts         # Helper functions (cn, constructMetadata)
+├── public/              # Public static files
+├── next.config.ts       # Next.js configuration
+├── tsconfig.json        # TypeScript configuration
+├── postcss.config.mjs   # PostCSS configuration
+└── package.json         # Project dependencies
+```
+
+## App Router Architecture
+
+### Root Layout
+
+The root layout (`app/layout.tsx`) provides the base structure for all pages:
+
+<CodeGroup>
+```tsx app/layout.tsx
+import type { Metadata } from 'next';
+import './globals.css';
+import NavBar from '@/components/custom/NavBar';
+import Whatsapp from '@/components/custom/Whatsapp';
+import Footer from '@/components/custom/Footer';
+import { constructMetada } from '@/lib/utils';
+
+export const metadata = constructMetada;
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="en">
+      <body className={`antialiased font-body relative`}>
+        <NavBar />
+        <main className="flex flex-col min-h-screen w-full ">
+          <div className="flex flex-col">{children}</div>
+        </main>
+        <Footer />
+        <Whatsapp />
+      </body>
+    </html>
+  );
+}
+```
+</CodeGroup>
+
+### Layout Components
+
+The layout includes:
+
+1. **NavBar** - Fixed navigation with company logo and CTA button
+2. **Main Content** - Dynamic page content
+3. **Footer** - Site links and contact information
+4. **Whatsapp** - Fixed WhatsApp button for customer support
+
+## Styling Architecture
+
+### Tailwind CSS v4 Configuration
+
+The project uses Tailwind CSS v4 with custom theme configuration:
+
+<CodeGroup>
+```css globals.css
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-heading: 'Circular Std Bold', 'sans-serif';
+  --font-body: 'Circular Std Book', 'sans-serif';
+  --font-button: 'Circular Std Medium', 'sans-serif';
+  
+  --color-primary: oklch(0.504 0.209 259.6);
+  --color-primary-foreground: oklch(0.984 0.003 247.858);
+  --color-background: oklch(1 0 0);
+  --color-foreground: oklch(0.129 0.042 264.695);
+  /* ... more theme variables */
+}
+```
+</CodeGroup>
+
+### Custom Fonts
+
+The site uses the **Circular Std** font family:
+
+- **Circular Std Book** - Body text
+- **Circular Std Medium** - Buttons and medium weight text
+- **Circular Std Bold** - Headings
+
+<Tabs>
+  <Tab title="Usage">
+    ```tsx
+    <h1 className="font-heading">Heading Text</h1>
+    <p className="font-body">Body Text</p>
+    <button className="font-button">Button Text</button>
+    ```
+  </Tab>
+  <Tab title="Font Face">
+    ```css
+    @font-face {
+      font-family: 'Circular Std Book';
+      font-style: normal;
+      font-weight: normal;
+      src: local('Circular Std Book'),
+        url('../assets/fonts/CircularStd-Book.woff') format('woff');
+    }
+    ```
+  </Tab>
+</Tabs>
+
+## Development Workflow
+
+### Available Scripts
+
+<CodeGroup>
+```bash Development
+npm run dev
+# Starts Next.js development server with Turbopack
+```
+
+```bash Build
+npm run build
+# Creates optimized production build
+```
+
+```bash Production
+npm start
+# Starts production server
+```
+
+```bash Lint
+npm run lint
+# Runs ESLint for code quality
+```
+</CodeGroup>
+
+<Note>
+  The development server uses **Turbopack** (`--turbopack` flag) for faster builds and hot module replacement.
+</Note>
+
+## Performance Optimizations
+
+<CardGroup cols={2}>
+  <Card title="Image Optimization" icon="image">
+    Next.js `Image` component with automatic optimization and lazy loading
+  </Card>
+  <Card title="Server Components" icon="server">
+    React Server Components by default for reduced client-side JavaScript
+  </Card>
+  <Card title="Code Splitting" icon="scissors">
+    Automatic code splitting with dynamic imports
+  </Card>
+  <Card title="Static Generation" icon="bolt">
+    Static page generation where possible for faster page loads
+  </Card>
+</CardGroup>
+
+## TypeScript Configuration
+
+The project uses strict TypeScript with Next.js-specific configurations:
+
+```json tsconfig.json
+{
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./*"]
+    },
+    "strict": true,
+    "jsx": "preserve"
+  }
+}
+```
+
+<Tip>
+  Path aliases (`@/`) are configured for cleaner imports throughout the codebase.
+</Tip>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Components" icon="puzzle-piece" href="/technical/components">
+    Explore component documentation and implementation details
+  </Card>
+  <Card title="Deployment" icon="rocket" href="/technical/deployment">
+    Learn about deployment and production configurations
+  </Card>
+</CardGroup>

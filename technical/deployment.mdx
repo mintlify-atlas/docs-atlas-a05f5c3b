@@ -1,0 +1,639 @@
+---
+title: 'Deployment Guide'
+description: 'Production deployment guide for the Yemira Services Nettoyages website'
+icon: 'rocket'
+---
+
+# Deployment Guide
+
+This guide covers the deployment process, environment configuration, and production considerations for the Yemira Services Nettoyages website.
+
+## Production Environment
+
+The website is deployed on **Vercel** at:
+
+<Card title="Production URL" icon="globe">
+  **https://yemira-website.vercel.app**
+</Card>
+
+<Note>
+  Vercel provides automatic deployments, serverless functions, edge network CDN, and optimized performance for Next.js applications.
+</Note>
+
+## Build Process
+
+### Local Build
+
+To create a production build locally:
+
+<Steps>
+  <Step title="Install Dependencies">
+    ```bash
+    npm install
+    ```
+    Installs all required packages from `package.json`.
+  </Step>
+  
+  <Step title="Run Production Build">
+    ```bash
+    npm run build
+    ```
+    Creates an optimized production build in the `.next` directory.
+  </Step>
+  
+  <Step title="Test Production Build">
+    ```bash
+    npm start
+    ```
+    Starts the production server on `http://localhost:3000`.
+  </Step>
+</Steps>
+
+### Build Output
+
+The build process generates:
+
+<Tabs>
+  <Tab title="Static Assets">
+    - Optimized images
+    - Minified CSS
+    - Bundled JavaScript
+    - Font files
+  </Tab>
+  <Tab title="Server Components">
+    - React Server Components
+    - Server-side rendered pages
+    - API routes (if any)
+  </Tab>
+  <Tab title="Client Components">
+    - Hydration bundles
+    - Interactive components
+    - Client-side JavaScript
+  </Tab>
+  <Tab title="Build Analytics">
+    - Route information
+    - Bundle sizes
+    - Performance metrics
+  </Tab>
+</Tabs>
+
+### Build Commands
+
+<CodeGroup>
+```bash Development Build
+# Start development server with Turbopack
+npm run dev
+
+# Runs on http://localhost:3000 with hot reload
+```
+
+```bash Production Build
+# Create optimized production build
+npm run build
+
+# Output: Optimized pages, routes, and static assets
+```
+
+```bash Production Server
+# Start production server
+npm start
+
+# Serves the built application
+```
+
+```bash Linting
+# Run ESLint for code quality
+npm run lint
+
+# Checks for code issues and warnings
+```
+</CodeGroup>
+
+## Vercel Deployment
+
+### Automatic Deployments
+
+Vercel provides automatic deployments from Git:
+
+<CardGroup cols={2}>
+  <Card title="Production" icon="check">
+    Automatic deployment on push to `main` branch
+  </Card>
+  <Card title="Preview" icon="eye">
+    Preview deployments for all pull requests
+  </Card>
+  <Card title="Instant Rollback" icon="rotate-left">
+    One-click rollback to previous deployments
+  </Card>
+  <Card title="Custom Domains" icon="globe">
+    Support for custom domain configuration
+  </Card>
+</CardGroup>
+
+### Deployment Configuration
+
+Vercel automatically detects Next.js projects. The default configuration:
+
+```json vercel.json (implicit)
+{
+  "buildCommand": "npm run build",
+  "devCommand": "npm run dev",
+  "installCommand": "npm install",
+  "framework": "nextjs"
+}
+```
+
+<Accordion title="Advanced Vercel Configuration">
+  Create a `vercel.json` file for custom configuration:
+  
+  ```json
+  {
+    "git": {
+      "deploymentEnabled": {
+        "main": true
+      }
+    },
+    "headers": [
+      {
+        "source": "/(.*)",
+        "headers": [
+          {
+            "key": "X-Content-Type-Options",
+            "value": "nosniff"
+          },
+          {
+            "key": "X-Frame-Options",
+            "value": "DENY"
+          },
+          {
+            "key": "X-XSS-Protection",
+            "value": "1; mode=block"
+          }
+        ]
+      }
+    ]
+  }
+  ```
+</Accordion>
+
+### Environment Variables
+
+Set environment variables in Vercel dashboard:
+
+<Steps>
+  <Step title="Navigate to Project Settings">
+    Go to your project in Vercel dashboard → Settings → Environment Variables
+  </Step>
+  
+  <Step title="Add Variables">
+    Add any required environment variables:
+    - API keys
+    - Third-party service tokens
+    - Feature flags
+  </Step>
+  
+  <Step title="Select Environments">
+    Choose which environments get each variable:
+    - Production
+    - Preview
+    - Development
+  </Step>
+</Steps>
+
+<Warning>
+  Never commit sensitive environment variables to Git. Use Vercel's environment variable management instead.
+</Warning>
+
+## SEO & Metadata Configuration
+
+### Metadata Function
+
+The website uses a centralized metadata function for SEO optimization.
+
+**Location:** `lib/utils.ts`
+
+<CodeGroup>
+```typescript utils.ts
+import { Metadata } from 'next';
+
+export function constructMetada({
+  title = "YEMIRA Service Nettoyage - 10 ans d'expertise et d'éfficacité",
+  description = "Yemira Services Nettoyages est une entreprise spécialisée dans le nettoyage en profondeur, forte de 10 ans d'expérience. Nous proposons des services de qualité pour les secteurs résidentiel, commercial et industriel, en mettant l'accent sur la satisfaction de nos clients et le professionnalisme de notre équipe.",
+  icons = '/favicon.ico',
+  image = '/YEMIRA Service nettoyage og.png',
+}: {
+  title?: string;
+  description?: string;
+  icons: string;
+  image: string;
+}): Metadata {
+  return {
+    title,
+    description,
+    icons,
+    metadataBase: new URL('https://yemira-website.vercel.app'),
+    openGraph: {
+      title,
+      description,
+      url: 'https://yemira-website.vercel.app',
+      siteName: 'YEMIRA service',
+      images: [
+        {
+          url: image,
+          alt: 'Image illustrant un service de nettoyage professionnel, mettant en avant propreté et efficacité',
+        },
+      ],
+      locale: 'fr_FR',
+      type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      creator: '@echicouamalthus',
+      title,
+      description,
+      images: [image],
+    },
+    alternates: {
+      canonical: 'https://yemira-website.vercel.app/',
+    },
+  };
+}
+```
+</CodeGroup>
+
+### SEO Features
+
+<Tabs>
+  <Tab title="Open Graph">
+    **Facebook & LinkedIn Sharing**
+    - Custom title and description
+    - OG image (1200x630 recommended)
+    - Site name and URL
+    - Locale: French (fr_FR)
+    - Type: website
+  </Tab>
+  
+  <Tab title="Twitter Cards">
+    **Twitter Sharing**
+    - Summary large image card
+    - Creator: @echicouamalthus
+    - Custom title and description
+    - Card image
+  </Tab>
+  
+  <Tab title="Meta Tags">
+    **Standard Meta Tags**
+    - Page title
+    - Meta description
+    - Favicon
+    - Canonical URL
+  </Tab>
+  
+  <Tab title="Structured Data">
+    **Future Enhancement**
+    - Add JSON-LD for local business
+    - Service schema markup
+    - Review schema
+  </Tab>
+</Tabs>
+
+### Usage in Layout
+
+```tsx app/layout.tsx
+import { constructMetada } from '@/lib/utils';
+
+export const metadata = constructMetada;
+
+export default function RootLayout({ children }) {
+  // ...
+}
+```
+
+<Tip>
+  Override metadata for specific pages by exporting a custom `metadata` object or `generateMetadata` function in page files.
+</Tip>
+
+## Performance Optimization
+
+### Next.js Optimizations
+
+<CardGroup cols={2}>
+  <Card title="Image Optimization" icon="image">
+    - Automatic image optimization
+    - WebP/AVIF format conversion
+    - Lazy loading by default
+    - Responsive images
+  </Card>
+  
+  <Card title="Code Splitting" icon="scissors">
+    - Automatic route-based splitting
+    - Dynamic imports for components
+    - Shared chunk optimization
+    - Tree shaking
+  </Card>
+  
+  <Card title="Server Components" icon="server">
+    - Zero-JS server components
+    - Reduced client bundle size
+    - Faster initial page load
+    - Better SEO
+  </Card>
+  
+  <Card title="Edge Runtime" icon="bolt">
+    - Vercel Edge Network
+    - Global CDN distribution
+    - Low latency worldwide
+    - Automatic caching
+  </Card>
+</CardGroup>
+
+### Lighthouse Scores
+
+Target Lighthouse scores for production:
+
+<ParamField path="Performance" type="90+">
+  Fast load times with optimized assets
+</ParamField>
+
+<ParamField path="Accessibility" type="90+">
+  WCAG 2.1 AA compliance
+</ParamField>
+
+<ParamField path="Best Practices" type="90+">
+  Security headers and HTTPS
+</ParamField>
+
+<ParamField path="SEO" type="100">
+  Complete meta tags and structured data
+</ParamField>
+
+### Performance Best Practices
+
+<AccordionGroup>
+  <Accordion title="Image Optimization">
+    ```tsx
+    // Use Next.js Image component
+    import Image from 'next/image';
+    
+    <Image
+      src={imageSrc}
+      alt="Descriptive alt text"
+      width={900}
+      height={900}
+      loading="lazy"
+      placeholder="blur" // for imported images
+    />
+    ```
+  </Accordion>
+  
+  <Accordion title="Font Optimization">
+    ```css
+    /* Preload critical fonts */
+    @font-face {
+      font-family: 'Circular Std Book';
+      font-display: swap; /* Prevent FOIT */
+      src: url('../assets/fonts/CircularStd-Book.woff') format('woff');
+    }
+    ```
+  </Accordion>
+  
+  <Accordion title="Dynamic Imports">
+    ```tsx
+    // Lazy load heavy components
+    import dynamic from 'next/dynamic';
+    
+    const HeavyComponent = dynamic(() => import('./HeavyComponent'), {
+      loading: () => <p>Loading...</p>,
+      ssr: false // if client-only
+    });
+    ```
+  </Accordion>
+  
+  <Accordion title="CSS Optimization">
+    - Tailwind CSS purges unused styles in production
+    - Critical CSS inlined automatically
+    - CSS modules for component styles
+  </Accordion>
+</AccordionGroup>
+
+## Production Checklist
+
+<Steps>
+  <Step title="Pre-Deployment">
+    <Check>Test production build locally (`npm run build && npm start`)</Check>
+    <Check>Verify all images have proper alt text</Check>
+    <Check>Check responsive design on all breakpoints</Check>
+    <Check>Test all links and navigation</Check>
+    <Check>Validate forms and interactive elements</Check>
+  </Step>
+  
+  <Step title="Configuration">
+    <Check>Set environment variables in Vercel</Check>
+    <Check>Configure custom domain (if applicable)</Check>
+    <Check>Set up SSL certificate (automatic on Vercel)</Check>
+    <Check>Configure redirects and rewrites</Check>
+  </Step>
+  
+  <Step title="SEO & Analytics">
+    <Check>Verify meta tags and Open Graph data</Check>
+    <Check>Submit sitemap to Google Search Console</Check>
+    <Check>Set up analytics (Google Analytics, Plausible, etc.)</Check>
+    <Check>Configure robots.txt</Check>
+  </Step>
+  
+  <Step title="Performance">
+    <Check>Run Lighthouse audit (aim for 90+ scores)</Check>
+    <Check>Test on slow 3G network</Check>
+    <Check>Verify Core Web Vitals</Check>
+    <Check>Check bundle sizes</Check>
+  </Step>
+  
+  <Step title="Post-Deployment">
+    <Check>Smoke test all critical paths</Check>
+    <Check>Verify contact forms and CTAs work</Check>
+    <Check>Test WhatsApp links on mobile</Check>
+    <Check>Monitor error logs in Vercel dashboard</Check>
+  </Step>
+</Steps>
+
+## Monitoring & Maintenance
+
+### Vercel Analytics
+
+Vercel provides built-in analytics:
+
+<CardGroup cols={2}>
+  <Card title="Real User Monitoring" icon="users">
+    Track actual user performance metrics
+  </Card>
+  <Card title="Core Web Vitals" icon="gauge">
+    LCP, FID, CLS measurements
+  </Card>
+  <Card title="Function Logs" icon="terminal">
+    Monitor serverless function execution
+  </Card>
+  <Card title="Edge Logs" icon="network-wired">
+    Track edge function performance
+  </Card>
+</CardGroup>
+
+### Error Tracking
+
+Consider integrating error tracking:
+
+<Tabs>
+  <Tab title="Sentry">
+    ```bash
+    npm install @sentry/nextjs
+    ```
+    Comprehensive error tracking with source maps
+  </Tab>
+  
+  <Tab title="LogRocket">
+    Session replay and error tracking
+  </Tab>
+  
+  <Tab title="Vercel Logs">
+    Built-in logging in Vercel dashboard
+  </Tab>
+</Tabs>
+
+### Update Strategy
+
+<Steps>
+  <Step title="Regular Updates">
+    Update dependencies monthly:
+    ```bash
+    npm outdated
+    npm update
+    ```
+  </Step>
+  
+  <Step title="Security Patches">
+    Apply security updates immediately:
+    ```bash
+    npm audit
+    npm audit fix
+    ```
+  </Step>
+  
+  <Step title="Testing">
+    Test updates in preview deployments before merging to main
+  </Step>
+</Steps>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Build Failures">
+    **Common Issues:**
+    - TypeScript errors: Run `npm run build` locally
+    - Missing dependencies: Check `package.json`
+    - Image optimization errors: Verify image imports
+    
+    **Solutions:**
+    ```bash
+    # Clear build cache
+    rm -rf .next
+    npm run build
+    
+    # Clear npm cache
+    rm -rf node_modules package-lock.json
+    npm install
+    ```
+  </Accordion>
+  
+  <Accordion title="Performance Issues">
+    **Diagnosis:**
+    - Run Lighthouse audit
+    - Check Vercel Analytics
+    - Analyze bundle sizes
+    
+    **Optimization:**
+    - Lazy load components
+    - Optimize images
+    - Enable compression
+    - Use server components
+  </Accordion>
+  
+  <Accordion title="Deployment Errors">
+    **Check:**
+    - Vercel build logs
+    - Environment variables
+    - Next.js version compatibility
+    - Node.js version (specified in `package.json`)
+    
+    **Fix:**
+    ```json package.json
+    {
+      "engines": {
+        "node": ">=18.0.0"
+      }
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Security Considerations
+
+<CardGroup cols={2}>
+  <Card title="HTTPS" icon="lock">
+    Automatic SSL on Vercel with Let's Encrypt
+  </Card>
+  <Card title="Security Headers" icon="shield">
+    Configure CSP, HSTS, X-Frame-Options
+  </Card>
+  <Card title="Environment Variables" icon="key">
+    Never commit secrets to Git
+  </Card>
+  <Card title="Dependency Scanning" icon="magnifying-glass">
+    Regular `npm audit` checks
+  </Card>
+</CardGroup>
+
+### Recommended Headers
+
+```json vercel.json
+{
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "X-XSS-Protection",
+          "value": "1; mode=block"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    }
+  ]
+}
+```
+
+## Related Resources
+
+<CardGroup cols={2}>
+  <Card title="Architecture" icon="sitemap" href="/technical/architecture">
+    Learn about the website architecture and technology stack
+  </Card>
+  <Card title="Components" icon="puzzle-piece" href="/technical/components">
+    Explore component documentation
+  </Card>
+  <Card title="Vercel Docs" icon="book" href="https://vercel.com/docs">
+    Official Vercel documentation
+  </Card>
+  <Card title="Next.js Docs" icon="book" href="https://nextjs.org/docs">
+    Official Next.js documentation
+  </Card>
+</CardGroup>
